@@ -87,7 +87,7 @@ Check("compose file names", InfraScanner.IsComposeFile("compose.yaml") && InfraS
 var projects = fromSln.Select(p => ProjectParser.Parse(p, root)).ToList();
 var findings = CodeRules.Scan(root, projects);
 Check("binaryformatter found once (comment skipped)", findings.Count(f => f.RuleId == "N9-BINFMT") == 1, $"got {findings.Count(f => f.RuleId == "N9-BINFMT")}");
-Check("webhostbuilder found once (block comment skipped)", findings.Count(f => f.RuleId == "A10-WEBHOST") == 1, $"got {findings.Count(f => f.RuleId == "A10-WEBHOST")}");
+Check("webhostbuilder found once (block comment and builder.WebHost skipped)", findings.Count(f => f.RuleId == "A10-WEBHOST") == 1, $"got {findings.Count(f => f.RuleId == "A10-WEBHOST")}");
 Check("withopenapi found", findings.Any(f => f.RuleId == "A10-WITHOPENAPI"));
 Check("backgroundservice found", findings.Any(f => f.RuleId == "N10-BGSERVICE"));
 Check("apidescription package found", findings.Any(f => f.RuleId == "A10-APIDESCCLIENT"));

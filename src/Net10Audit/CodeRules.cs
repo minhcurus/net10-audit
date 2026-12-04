@@ -29,7 +29,7 @@ internal static class CodeRules
         new("N9-HTTPLOGREDACT", Severity.Low, "HttpClientFactory logging redacts header values by default", ".NET 9", "Behavioral", Net9, R(@"RedactLoggedHeaders"), "code"),
 
         // ASP.NET Core 10
-        new("A10-WEBHOST", Severity.Medium, "WebHostBuilder, IWebHost and WebHost are obsolete", ".NET 10", "Source incompatible", AspNet10, R(@"\bWebHostBuilder\b|\bIWebHost\b|\bWebHost\.\w+"), "code"),
+        new("A10-WEBHOST", Severity.Medium, "WebHostBuilder, IWebHost and WebHost are obsolete", ".NET 10", "Source incompatible", AspNet10, R(@"\bWebHostBuilder\b|\bIWebHost\b|(?<!\.)\bWebHost\.\w+"), "code"),
         new("A10-WITHOPENAPI", Severity.Low, "WithOpenApi extension method is deprecated", ".NET 10", "Source incompatible", AspNet10, R(@"\.WithOpenApi\s*\("), "code"),
         new("A10-ACTIONCTX", Severity.Medium, "IActionContextAccessor and ActionContextAccessor are obsolete", ".NET 10", "Source incompatible / behavioral", AspNet10, R(@"\bI?ActionContextAccessor\b"), "code"),
         new("A10-KNOWNNETWORKS", Severity.Medium, "IPNetwork and ForwardedHeadersOptions.KnownNetworks are obsolete", ".NET 10", "Source incompatible", AspNet10, R(@"\bKnownNetworks\b|HttpOverrides\.IPNetwork"), "code"),
