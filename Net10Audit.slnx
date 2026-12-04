@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Net10Audit/Net10Audit.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Net10Audit.Tests/Net10Audit.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,139 @@
+﻿using System.Reflection;
+using Net10Audit;
+
+return Cli.Run(args, Console.Out, Console.Error);
+
+internal static class Cli
+{
+    private const string Help = """
+        net10-audit - find what has to change to move a .NET solution to .NET 10 LTS
+
+        Usage:
+          net10-audit <path> [options]
+
+        <path>  A .sln, .slnx, project file or folder (default: current folder)
+
+        Options:
+          -o, --output <file>    Write the Markdown report to a file (default: stdout)
+          -n, --name <text>      Name shown in the report title (default: folder name)
+              --restore          Run 'dotnet restore' before the package scan
+              --skip-packages    Do not run 'dotnet list package' (works offline)
+              --max-locations <n> Locations listed per hotspot (default: 5)
+              --ci               Exit with code 3 if any project targets an out-of-support .NET
+          -v, --version          Show version
+          -h, --help             Show this help
+
+        Exit codes: 0 ok, 1 error, 3 out-of-support target found (with --ci)
+        """;
+
+    public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
+    {
+        string? path = null, output = null, name = null;
+        bool restore = false, skipPackages = false, ci = false;
+        var maxLocations = 5;
+
+        for (var i = 0; i < args.Length; i++)
+        {
+            var a = args[i];
+            switch (a)
+            {
+                case "-h" or "--help":
+                    stdout.WriteLine(Help);
+                    return 0;
+                case "-v" or "--version":
+                    stdout.WriteLine(Version);
+                    return 0;
+                case "-o" or "--output" when i + 1 < args.Length:
+                    output = args[++i];
+                    break;
+                case "-n" or "--name" when i + 1 < args.Length:
+                    name = args[++i];
+                    break;
+                case "--max-locations" when i + 1 < args.Length && int.TryParse(args[i + 1], out var n) && n > 0:
+                    maxLocations = n;
+                    i++;
+                    break;
+                case "--restore":
+                    restore = true;
+                    break;
+                case "--skip-packages":
+                    skipPackages = true;
+                    break;
+                case "--ci":
+                    ci = true;
+                    break;
+                default:
+                    if (a.StartsWith('-'))
+                    {
+                        stderr.WriteLine($"Unknown or incomplete option: {a}\n");
+                        stderr.WriteLine(Help);
+                        return 1;
+                    }
+                    if (path is not null)
+                    {
+                        stderr.WriteLine($"Only one path is allowed (got '{path}' and '{a}').");
+                        return 1;
+                    }
+                    path = a;
+                    break;
+            }
+        }
+
+        try
+        {
+            var log = output is null ? stderr : stdout;
+            var result = Audit(path ?? ".", name, restore, skipPackages, log);
+            var report = ReportWriter.Write(result, Version, maxLocations, DateTime.UtcNow);
+
+            if (output is null)
+            {
+                stdout.Write(report);
+            }
+            else
+            {
+                File.WriteAllText(output, report);
+                stdout.WriteLine($"Report written to {Path.GetFullPath(output)}");
+                stdout.WriteLine($"{result.Projects.Count(p => p.NeedsUpgrade)} project(s) to upgrade, size {result.Estimate.Size} ({result.Estimate.HoursLow}-{result.Estimate.HoursHigh} h).");
+            }
+
+            return ci && result.Projects.Any(p => p.NeedsUpgrade) ? 3 : 0;
+        }
+        catch (Exception e) when (e is IOException or ArgumentException or UnauthorizedAccessException or System.Xml.XmlException or InvalidDataException)
+        {
+            stderr.WriteLine($"error: {e.Message}");
+            return 1;
+        }
+    }
+
+    internal static AuditResult Audit(string path, string? name, bool restore, bool skipPackages, TextWriter log)
+    {
+        var (root, projectPaths) = Discovery.Find(path);
+        log.WriteLine($"Scanning {projectPaths.Count} project(s) under {root}");
+
+        var projects = new List<ProjectInfo>();
+        foreach (var p in projectPaths)
+        {
+            try
+            {
+                projects.Add(ProjectParser.Parse(p, root));
+            }
+            catch (System.Xml.XmlException e)
+            {
+                log.WriteLine($"  skipped {p}: {e.Message}");
+            }
+        }
+
+        var infra = InfraScanner.Scan(root);
+        var findings = CodeRules.Scan(root, projects);
+        var packages = skipPackages
+            ? new PackageScanResult(false, [], [])
+            : PackageScanner.Scan(projects, restore, log, TimeSpan.FromMinutes(3));
+        var estimate = Estimator.Calculate(projects, infra, findings, packages);
+
+        var display = name ?? new DirectoryInfo(root).Name;
+        return new AuditResult(root, display, projects, infra, findings, packages, estimate);
+    }
+
+    private static string Version =>
+        typeof(Cli).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "0.0.0";
+}
