@@ -1,0 +1,7 @@
+services:
+  api:
+    image: mcr.microsoft.com/dotnet/aspnet:8.0
+  db:
+    image: mcr.microsoft.com/azure-sql-edge
+  worker:
+    image: mcr.microsoft.com/dotnet/runtime:10.0

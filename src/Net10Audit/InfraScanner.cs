@@ -12,6 +12,9 @@ internal static partial class InfraScanner
     [GeneratedRegex(@"(dotnet-version|version)\s*:\s*['""]?(?<v>\d+)\.(\d+|x)", RegexOptions.IgnoreCase)]
     private static partial Regex CiVersionRegex();
 
+    [GeneratedRegex(@"^(docker-)?compose([.-][^/\\]*)?\.ya?ml$", RegexOptions.IgnoreCase)]
+    private static partial Regex ComposeFileRegex();
+
     [GeneratedRegex(@"^\s*RUN\b.*\bapt(-get)?\s+install", RegexOptions.IgnoreCase)]
     private static partial Regex AptInstallRegex();
 
@@ -41,8 +44,11 @@ internal static partial class InfraScanner
         var name = Path.GetFileName(path);
         return name.Equals("Dockerfile", StringComparison.OrdinalIgnoreCase)
                || name.StartsWith("Dockerfile.", StringComparison.OrdinalIgnoreCase)
-               || name.EndsWith(".Dockerfile", StringComparison.OrdinalIgnoreCase);
+               || name.EndsWith(".Dockerfile", StringComparison.OrdinalIgnoreCase)
+               || IsComposeFile(name);
     }
+
+    internal static bool IsComposeFile(string path) => ComposeFileRegex().IsMatch(Path.GetFileName(path));
 
     private static bool IsCiFile(string path)
     {
@@ -52,9 +58,7 @@ internal static partial class InfraScanner
         return yaml && (norm.Contains("/.github/workflows/", StringComparison.OrdinalIgnoreCase)
                         || name.StartsWith("azure-pipelines", StringComparison.OrdinalIgnoreCase)
                         || name.Equals(".gitlab-ci.yml", StringComparison.OrdinalIgnoreCase)
-                        || name.Equals("bitbucket-pipelines.yml", StringComparison.OrdinalIgnoreCase)
-                        || name.Equals("docker-compose.yml", StringComparison.OrdinalIgnoreCase)
-                        || name.Equals("compose.yaml", StringComparison.OrdinalIgnoreCase));
+                        || name.Equals("bitbucket-pipelines.yml", StringComparison.OrdinalIgnoreCase));
     }
 
     internal static IEnumerable<InfraItem> ScanGlobalJson(string root)

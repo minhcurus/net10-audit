@@ -68,6 +68,9 @@ Check("docker aspnet tag with suffix flagged", infra.Any(i => i.Area == "Docker"
 Check("docker apt flagged", infra.Any(i => i.Area == "Docker" && i.Severity == Severity.Medium));
 Check("docker dotnet test flagged", infra.Any(i => i.Area == "Docker" && i.Severity == Severity.Low));
 Check("ci dotnet-version flagged", infra.Any(i => i.Area == "CI" && i.Found.Contains("8.0.x")));
+Check("compose override image flagged as Docker", infra.Any(i => i.Area == "Docker" && i.File.EndsWith("docker-compose.override.yml") && i.Found == "aspnet:8.0"));
+Check("compose 10.0 and non-dotnet images ignored", infra.Count(i => i.File.EndsWith("docker-compose.override.yml")) == 1);
+Check("compose file names", InfraScanner.IsComposeFile("compose.yaml") && InfraScanner.IsComposeFile("docker-compose.prod.yml") && !InfraScanner.IsComposeFile("composer.json"));
 
 // --- Code rules ---
 var projects = fromSln.Select(p => ProjectParser.Parse(p, root)).ToList();
