@@ -77,7 +77,7 @@ dotnet run --project tests/Net10Audit.Tests
 
 ## Need the upgrade done?
 
-I upgrade ASP.NET Core apps from .NET 6-9 to .NET 10 for a fixed price, delivered as pull requests with tests. Contact: minhtq.2605@gmail.com · net10ready.pages.dev
+I upgrade ASP.NET Core apps from .NET 6-9 to .NET 10 for a fixed price, delivered as pull requests with tests. Contact: minhtq.2605@gmail.com · [net10ready.pages.dev](https://net10ready.pages.dev)
 
 ## License
 
