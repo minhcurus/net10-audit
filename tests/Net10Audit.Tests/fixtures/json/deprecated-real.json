@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "parameters": "--deprecated --include-transitive",
+  "sources": [
+    "https://api.nuget.org/v3/index.json"
+  ],
+  "projects": [
+    {
+      "path": "src/Web/Web.csproj",
+      "frameworks": [
+        {
+          "framework": "net8.0",
+          "topLevelPackages": [
+            {
+              "id": "AutoMapper.Extensions.Microsoft.DependencyInjection",
+              "requestedVersion": "12.0.1",
+              "resolvedVersion": "12.0.1",
+              "deprecationReasons": [
+                "Legacy"
+              ],
+              "alternativePackage": {
+                "id": "AutoMapper",
+                "versionRange": ">= 13.0.0"
+              }
+            }
+          ],
+          "transitivePackages": [
+            {
+              "id": "Microsoft.AspNetCore.Http.Abstractions",
+              "resolvedVersion": "2.2.0",
+              "deprecationReasons": [
+                "Other",
+                "Legacy"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

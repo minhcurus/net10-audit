@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "parameters": "--outdated",
+  "sources": [
+    "https://api.nuget.org/v3/index.json"
+  ],
+  "projects": [
+    {
+      "path": "src/Web/Web.csproj",
+      "frameworks": [
+        {
+          "framework": "net8.0",
+          "topLevelPackages": [
+            {
+              "id": "Ardalis.Specification",
+              "requestedVersion": "7.0.0",
+              "resolvedVersion": "7.0.0",
+              "latestVersion": "10.0.0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

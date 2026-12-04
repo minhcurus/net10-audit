@@ -8,7 +8,7 @@ Generated 2026-12-04 by net10-audit 0.1.0.
 - **10 package(s) with known vulnerabilities** (direct and transitive).
 - **1 breaking-change area(s)** to review in code, 0 rated high.
 - **7 build or deployment setting(s)** pin an old SDK or image.
-- **Estimated size: L** (23-41 hours).
+- **Estimated size: L** (24-43 hours).
 
 .NET 8 and .NET 9 reached end of support on 2026-11-10; .NET 10 is the LTS release supported until November 2028 ([policy](https://dotnet.microsoft.com/platform/support/policy/dotnet-core)).
 
@@ -115,31 +115,54 @@ Generated 2026-12-04 by net10-audit 0.1.0.
 | --- | --- | --- | --- |
 | Ardalis.GuardClauses | 4.0.1 | ApplicationCore | latest 6.0.0 |
 | Ardalis.Result | 7.0.0 | ApplicationCore | latest 10.1.0 |
-| Ardalis.Specification | 7.0.0 | ApplicationCore | latest 10.0.0 |
+| Ardalis.Specification | 7.0.0 | Web, ApplicationCore | latest 10.0.0 |
 | Ardalis.Specification.EntityFrameworkCore | 7.0.0 | Infrastructure | latest 10.0.0 |
+| Azure.Extensions.AspNetCore.Configuration.Secrets | 1.3.1 | Web | latest 1.5.2 |
+| Azure.Identity | 1.10.4 | Web | latest 1.21.0 |
 | Blazored.LocalStorage | 4.5.0 | BlazorAdmin | latest Not found at the sources |
 | FluentValidation | 11.9.0 | BlazorShared | latest 12.2.0 |
+| MSTest.TestAdapter | 3.2.2 | PublicApiIntegrationTests | latest 4.5.3 |
+| MSTest.TestFramework | 3.2.2 | PublicApiIntegrationTests | latest 4.5.3 |
+| MediatR | 12.0.1 | Web | latest 15.0.0 |
+| Microsoft.AspNetCore.Authentication.JwtBearer | 8.0.2 | Web, PublicApi | latest 11.0.0 |
 | Microsoft.AspNetCore.Components.Authorization | 8.0.2 | BlazorAdmin | latest 11.0.0 |
 | Microsoft.AspNetCore.Components.WebAssembly | 8.0.2 | BlazorAdmin | latest 11.0.0 |
 | Microsoft.AspNetCore.Components.WebAssembly.Authentication | 8.0.2 | BlazorAdmin | latest 11.0.0 |
 | Microsoft.AspNetCore.Components.WebAssembly.DevServer | 8.0.2 | BlazorAdmin | latest 11.0.0 |
-| Microsoft.AspNetCore.Identity.EntityFrameworkCore | 8.0.2 | Infrastructure | latest 11.0.0 |
-| Microsoft.EntityFrameworkCore.InMemory | 8.0.2 | Infrastructure | latest 11.0.0 |
-| Microsoft.EntityFrameworkCore.SqlServer | 8.0.2 | Infrastructure | latest 11.0.0 |
+| Microsoft.AspNetCore.Components.WebAssembly.Server | 8.0.2 | Web | latest 11.0.0 |
+| Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore | 8.0.2 | Web, PublicApi | latest 11.0.0 |
+| Microsoft.AspNetCore.Identity.EntityFrameworkCore | 8.0.2 | Web, Infrastructure, PublicApi | latest 11.0.0 |
+| Microsoft.AspNetCore.Identity.UI | 8.0.2 | Web, PublicApi | latest 11.0.0 |
+| Microsoft.AspNetCore.Mvc.Testing | 8.0.2 | FunctionalTests, PublicApiIntegrationTests | latest 11.0.0 |
+| Microsoft.EntityFrameworkCore.InMemory | 8.0.2 | Web, Infrastructure, IntegrationTests, FunctionalTests, PublicApi | latest 11.0.0 |
+| Microsoft.EntityFrameworkCore.SqlServer | 8.0.2 | Web, Infrastructure, PublicApi | latest 11.0.0 |
+| Microsoft.EntityFrameworkCore.Tools | 8.0.2 | Web, PublicApi | latest 11.0.0 |
 | Microsoft.Extensions.Identity.Core | 8.0.2 | BlazorAdmin | latest 11.0.0 |
 | Microsoft.Extensions.Logging.Configuration | 8.0.0 | BlazorAdmin | latest 11.0.0 |
-| System.IdentityModel.Tokens.Jwt | 7.3.1 | Infrastructure | latest 8.25.0 |
+| Microsoft.NET.Test.Sdk | 17.9.0 | UnitTests, IntegrationTests, FunctionalTests, PublicApiIntegrationTests | latest 18.12.0 |
+| Microsoft.VisualStudio.Azure.Containers.Tools.Targets | 1.19.6 | PublicApi | latest 1.23.0 |
+| Microsoft.VisualStudio.Web.CodeGeneration.Design | 8.0.0 | Web, PublicApi | latest 10.0.3 |
+| Microsoft.Web.LibraryManager.Build | 2.1.175 | Web | latest 3.0.114 |
+| NSubstitute | 5.1.0 | UnitTests, IntegrationTests | latest 6.2.0 |
+| Swashbuckle.AspNetCore | 6.5.0 | PublicApi | latest 11.0.1 |
+| Swashbuckle.AspNetCore.Annotations | 6.5.0 | PublicApi | latest 11.0.1 |
+| Swashbuckle.AspNetCore.SwaggerUI | 6.5.0 | PublicApi | latest 11.0.1 |
+| System.IdentityModel.Tokens.Jwt | 7.3.1 | Web, Infrastructure, PublicApi | latest 8.25.0 |
 | System.Net.Http.Json | 8.0.0 | BlazorAdmin | latest 11.0.0 |
 | System.Text.Json | 8.0.3 | ApplicationCore | latest 11.0.0 |
+| coverlet.collector | 6.0.2 | PublicApiIntegrationTests | latest 10.1.1 |
+| xunit | 2.7.0 | UnitTests, IntegrationTests, FunctionalTests | latest 2.9.3 |
+| xunit.runner.console | 2.7.0 | UnitTests | latest 2.9.3 |
+| xunit.runner.visualstudio | 2.5.6 | UnitTests, IntegrationTests, FunctionalTests | latest 4.0.1 |
 
 <details><summary>Scan messages</summary>
 
-- Web (--outdated): could not read JSON output - error: Sequence contains no matching element
-- UnitTests (--outdated): could not read JSON output - error: Sequence contains no matching element
-- IntegrationTests (--outdated): could not read JSON output - error: Sequence contains no matching element
-- FunctionalTests (--outdated): could not read JSON output - error: Sequence contains no matching element
-- PublicApi (--outdated): could not read JSON output - error: Sequence contains no matching element
-- PublicApiIntegrationTests (--outdated): could not read JSON output - error: Sequence contains no matching element
+- Web (--outdated): transitive packages not checked - dotnet list package failed: error: Sequence contains no matching element
+- UnitTests (--outdated): transitive packages not checked - dotnet list package failed: error: Sequence contains no matching element
+- IntegrationTests (--outdated): transitive packages not checked - dotnet list package failed: error: Sequence contains no matching element
+- FunctionalTests (--outdated): transitive packages not checked - dotnet list package failed: error: Sequence contains no matching element
+- PublicApi (--outdated): transitive packages not checked - dotnet list package failed: error: Sequence contains no matching element
+- PublicApiIntegrationTests (--outdated): transitive packages not checked - dotnet list package failed: error: Sequence contains no matching element
 
 </details>
 
@@ -164,12 +187,12 @@ Each row is a place to review, not a confirmed break. Whether it breaks depends 
 
 ## Estimate
 
-Size **L**, about **23-41 hours**, based on:
+Size **L**, about **24-43 hours**, based on:
 
 - 6 app/library and 4 test project(s) to retarget
 - 1 breaking-change area(s) to review (0 high)
 - 7 build/deploy file change(s) (SDK, Docker, CI)
-- packages: 10 vulnerable, 7 deprecated, 18 outdated (direct)
+- packages: 10 vulnerable, 7 deprecated, 41 outdated (direct)
 
 ## What this scan does not check
 

@@ -89,6 +89,15 @@ Check("json transitive flag", issues.Single(i => i.Package == "Example.Transitiv
 Check("json advisory url", issues.Single(i => i.Package == "Example.Direct").Detail.Contains("GHSA-test-0001"));
 Check("json problems collected", problems.Count == 1);
 
+// Shapes copied from real `dotnet list package` output (SDK 10.0.400, eShopOnWeb).
+var deprecated = PackageScanner.Parse(File.ReadAllText(Path.Combine(fixtures, "json", "deprecated-real.json")), "deprecated", "Web", problems);
+Check("real deprecated alternative", deprecated.Single(i => i.Package.StartsWith("AutoMapper.")).Detail == "Legacy; use AutoMapper");
+Check("real deprecated transitive reasons", deprecated.Single(i => i.Transitive).Detail == "Other, Legacy");
+var outdated = PackageScanner.Parse(File.ReadAllText(Path.Combine(fixtures, "json", "outdated-real.json")), "outdated", "Web", problems);
+Check("real outdated latest", outdated.Single().Detail == "latest 10.0.0" && outdated.Single().Resolved == "7.0.0");
+Check("nuget error text is not json", !PackageScanner.LooksLikeJson("Error: Sequence contains no matching element"));
+Check("json output detected", PackageScanner.LooksLikeJson("\r\n{ \"version\": 1 }"));
+
 // --- End to end ---
 var result = Cli.Audit(Path.Combine(sample, "Sample.sln"), "Sample", restore: false, skipPackages: true, log: TextWriter.Null);
 var report = ReportWriter.Write(result, "test", 5, new DateTime(2026, 12, 4));

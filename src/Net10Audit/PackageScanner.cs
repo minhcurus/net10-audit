@@ -39,6 +39,13 @@ internal static class PackageScanner
             {
                 log.WriteLine($"  list package {flag} {project.Name}");
                 var (code, output, err) = Run($"list \"{project.Path}\" package {flag} --include-transitive --format json", timeout);
+                if (!LooksLikeJson(output) && code != -1)
+                {
+                    // NuGet bug: `--outdated --include-transitive` can print "Error: Sequence contains no matching element"
+                    // instead of JSON; direct packages still list fine without --include-transitive.
+                    problems.Add($"{project.Name} ({flag}): transitive packages not checked - dotnet list package failed: {FirstLine(output) ?? FirstLine(err) ?? $"exit code {code}"}");
+                    (code, output, err) = Run($"list \"{project.Path}\" package {flag} --format json", timeout);
+                }
                 if (string.IsNullOrWhiteSpace(output))
                 {
                     problems.Add($"{project.Name} ({flag}): {FirstLine(err) ?? $"exit code {code}"}");
@@ -130,6 +137,8 @@ internal static class PackageScanner
         }
         return reasons;
     }
+
+    internal static bool LooksLikeJson(string? output) => output?.TrimStart().StartsWith('{') == true;
 
     private static string? Str(JsonElement e, string name) =>
         e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
