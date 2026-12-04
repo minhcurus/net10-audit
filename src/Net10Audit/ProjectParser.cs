@@ -33,6 +33,13 @@ internal static class ProjectParser
             }
         }
 
+        if (tfms.Any(t => t.Contains("$(")))
+        {
+            var props = Properties(projectPath, scanRoot, root);
+            tfms = tfms.SelectMany(t => Expand(t, props).Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).Distinct().ToList();
+            if (!tfms.Any(t => t.Contains("$("))) notes.Add("TargetFramework resolved from MSBuild properties");
+        }
+
         if (!isSdkStyle)
         {
             var legacyVersion = Value(root, "TargetFrameworkVersion");
@@ -84,6 +91,35 @@ internal static class ProjectParser
 
         var single = Value(root, "TargetFramework");
         return single is null ? [] : [single.Trim()];
+    }
+
+    /// <summary>Plain PropertyGroup values from inherited files (farthest first) and the project, later ones winning.</summary>
+    // shortcut: ignores Condition attributes and imports other than Directory.*; upgrade to MSBuild evaluation if real repos need it.
+    private static Dictionary<string, string> Properties(string projectPath, string scanRoot, XElement projectRoot)
+    {
+        var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var roots = InheritedFiles
+            .SelectMany(f => WalkUp(Path.GetDirectoryName(projectPath)!, scanRoot, f))
+            .OrderBy(p => p.Length)
+            .Select(p => XDocument.Load(p).Root!)
+            .Append(projectRoot);
+        foreach (var r in roots)
+        {
+            foreach (var e in r.Elements().Where(g => g.Name.LocalName == "PropertyGroup").SelectMany(g => g.Elements()))
+            {
+                if (!e.HasElements && !string.IsNullOrWhiteSpace(e.Value)) map[e.Name.LocalName] = e.Value.Trim();
+            }
+        }
+        return map;
+    }
+
+    internal static string Expand(string value, IReadOnlyDictionary<string, string> props)
+    {
+        for (var i = 0; i < 5 && value.Contains("$("); i++) // bounded: a property may refer to itself
+        {
+            value = System.Text.RegularExpressions.Regex.Replace(value, @"\$\((\w+)\)", m => props.TryGetValue(m.Groups[1].Value, out var v) ? v : m.Value);
+        }
+        return value;
     }
 
     private static string? Value(XElement root, string name) =>

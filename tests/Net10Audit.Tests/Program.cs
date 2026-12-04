@@ -60,6 +60,14 @@ var inheritedRoot = Path.Combine(fixtures, "inherited");
 var inherited = ProjectParser.Parse(Path.Combine(inheritedRoot, "App", "App.csproj"), inheritedRoot);
 Check("tfm inherited from Directory.Packages.props", inherited.TargetFrameworks.SequenceEqual(["net8.0"]), string.Join(",", inherited.TargetFrameworks));
 
+var varRoot = Path.Combine(fixtures, "msbuildvar");
+var varApp = ProjectParser.Parse(Path.Combine(varRoot, "App", "App.csproj"), varRoot);
+Check("tfm property resolved from Directory.Build.props", varApp.TargetFrameworks.SequenceEqual(["net8.0"]), string.Join(",", varApp.TargetFrameworks));
+var varLib = ProjectParser.Parse(Path.Combine(varRoot, "Lib", "Lib.csproj"), varRoot);
+Check("nested tfm property resolved to a list", varLib.TargetFrameworks.SequenceEqual(["net8.0", "netstandard2.0"]), string.Join(",", varLib.TargetFrameworks));
+var varOdd = ProjectParser.Parse(Path.Combine(varRoot, "Odd", "Odd.csproj"), varRoot);
+Check("unknown tfm property left for manual check", varOdd.TargetFrameworks.SequenceEqual(["$(DefinedElsewhere)"]), string.Join(",", varOdd.TargetFrameworks));
+
 // --- Infra ---
 var infra = InfraScanner.Scan(sample);
 Check("global.json flagged", infra.Any(i => i.Area == "SDK" && i.Found.Contains("8.0.404")));

@@ -60,7 +60,7 @@ See [samples/eShopOnWeb-audit.md](samples/eShopOnWeb-audit.md), generated from M
 ## Limits
 
 - Runtime-only behavior changes need your test suite.
-- Properties set through MSBuild variables (for example `$(MyTfm)`) are reported as "check manually".
+- Target frameworks set through MSBuild properties (for example `$(MyTfm)`) are resolved from plain values in the project and `Directory.Build.props`. Conditions are ignored; anything still unresolved is reported as "check manually".
 - On some solutions `dotnet list package --outdated --include-transitive` fails inside NuGet. The tool then checks direct references only and says so under "Scan messages".
 - .NET Framework projects are detected and listed, but porting them is a different job.
 

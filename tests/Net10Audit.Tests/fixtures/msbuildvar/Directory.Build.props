@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <AppTargetFramework>net8.0</AppTargetFramework>
+    <LibTargetFrameworks>$(AppTargetFramework);netstandard2.0</LibTargetFrameworks>
+  </PropertyGroup>
+</Project>
