@@ -122,5 +122,19 @@ var exit = Cli.Run([Path.Combine(sample, "Sample.sln"), "--skip-packages", "--ci
 Check("--ci exits 3 when upgrade needed", exit == 3, $"got {exit}");
 Check("unknown option exits 1", Cli.Run(["--nope"], TextWriter.Null, TextWriter.Null) == 1);
 
+var jsonOut = new StringWriter();
+var jsonExit = Cli.Run([Path.Combine(sample, "Sample.sln"), "--skip-packages", "--ci", "--format", "json"], jsonOut, TextWriter.Null);
+using (var jdoc = System.Text.Json.JsonDocument.Parse(jsonOut.ToString()))
+{
+    var j = jdoc.RootElement;
+    Check("json format keeps --ci exit code", jsonExit == 3, $"got {jsonExit}");
+    Check("json has tool version", j.GetProperty("toolVersion").GetString()!.Length > 0);
+    Check("json lists projects with needsUpgrade", j.GetProperty("projects").EnumerateArray().Count(p => p.GetProperty("needsUpgrade").GetBoolean()) == 2);
+    Check("json project paths are relative", j.GetProperty("projects").EnumerateArray().All(p => !Path.IsPathRooted(p.GetProperty("path").GetString())));
+    Check("json severity as text", j.GetProperty("infra").EnumerateArray().Any(i => i.GetProperty("severity").GetString() == "High"));
+    Check("json estimate size", j.GetProperty("estimate").GetProperty("size").GetString() is "S" or "M" or "L");
+}
+Check("bad --format exits 1", Cli.Run([Path.Combine(sample, "Sample.sln"), "--format", "xml"], TextWriter.Null, TextWriter.Null) == 1);
+
 Console.WriteLine($"{passed} passed, {failures} failed");
 return failures == 0 ? 0 : 1;

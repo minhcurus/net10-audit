@@ -14,7 +14,8 @@ internal static class Cli
         <path>  A .sln, .slnx, project file or folder (default: current folder)
 
         Options:
-          -o, --output <file>    Write the Markdown report to a file (default: stdout)
+          -o, --output <file>    Write the report to a file (default: stdout)
+              --format <md|json> Report format (default: md)
           -n, --name <text>      Name shown in the report title (default: folder name)
               --restore          Run 'dotnet restore' before the package scan
               --skip-packages    Do not run 'dotnet list package' (works offline)
@@ -29,6 +30,7 @@ internal static class Cli
     public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
     {
         string? path = null, output = null, name = null;
+        var json = false;
         bool restore = false, skipPackages = false, ci = false;
         var maxLocations = 5;
 
@@ -52,6 +54,9 @@ internal static class Cli
                 case "--max-locations" when i + 1 < args.Length && int.TryParse(args[i + 1], out var n) && n > 0:
                     maxLocations = n;
                     i++;
+                    break;
+                case "--format" when i + 1 < args.Length && args[i + 1] is "md" or "json":
+                    json = args[++i] == "json";
                     break;
                 case "--restore":
                     restore = true;
@@ -83,7 +88,9 @@ internal static class Cli
         {
             var log = output is null ? stderr : stdout;
             var result = Audit(path ?? ".", name, restore, skipPackages, log);
-            var report = ReportWriter.Write(result, Version, maxLocations, DateTime.UtcNow);
+            var report = json
+                ? ReportWriter.WriteJson(result, Version, DateTime.UtcNow)
+                : ReportWriter.Write(result, Version, maxLocations, DateTime.UtcNow);
 
             if (output is null)
             {

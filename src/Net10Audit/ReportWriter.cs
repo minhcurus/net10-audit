@@ -182,6 +182,39 @@ internal static class ReportWriter
         sb.AppendLine();
     }
 
+    /// <summary>Same data as the Markdown report, for CI and scripts. Paths are relative to the scanned root.</summary>
+    public static string WriteJson(AuditResult r, string toolVersion, DateTime generatedUtc)
+    {
+        static string Slash(string p) => p.Replace('\\', '/');
+        var data = new
+        {
+            toolVersion,
+            generatedUtc,
+            name = r.DisplayName,
+            projects = r.Projects.Select(p => new
+            {
+                path = Rel(r, p.Path),
+                p.Name,
+                p.TargetFrameworks,
+                status = p.TargetFrameworks.Select(Tfm.Describe),
+                p.NeedsUpgrade,
+                p.IsLegacyFramework,
+                p.IsTestProject,
+                p.Packages,
+                notes = p.RawProperties,
+            }),
+            infra = r.Infra.Select(i => i with { File = Slash(i.File) }),
+            findings = r.Findings.Select(f => f with { File = Slash(f.File) }),
+            packages = r.Packages,
+            estimate = r.Estimate,
+        };
+        return System.Text.Json.JsonSerializer.Serialize(data, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)
+        {
+            WriteIndented = true,
+            Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() },
+        }) + "\n";
+    }
+
     private static string Rel(AuditResult r, string path) => Path.GetRelativePath(r.RootPath, path).Replace('\\', '/');
 
     private static string Esc(string s) => s.Replace("|", "\\|").Replace("\r", "").Replace("\n", " ");

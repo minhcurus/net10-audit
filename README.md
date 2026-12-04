@@ -33,6 +33,9 @@ net10-audit path/to/YourApp.sln --skip-packages -o audit.md
 
 # In CI: fail the job while any project targets an out-of-support .NET
 net10-audit . --skip-packages --ci
+
+# Machine-readable output
+net10-audit . --skip-packages --format json -o audit.json
 ```
 
 `<path>` can be a `.sln`, `.slnx`, a project file or a folder.
@@ -40,6 +43,7 @@ net10-audit . --skip-packages --ci
 | Option | Meaning |
 | --- | --- |
 | `-o, --output <file>` | Write the report to a file instead of stdout |
+| `--format <md\|json>` | Markdown report (default) or JSON with the same data, for CI and scripts |
 | `-n, --name <text>` | Name in the report title |
 | `--restore` | Run `dotnet restore` before the package scan |
 | `--skip-packages` | Do not run `dotnet list package` |
