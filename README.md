@@ -1,5 +1,7 @@
 # net10-audit
 
+[![NuGet](https://img.shields.io/nuget/v/Net10Audit.svg)](https://www.nuget.org/packages/Net10Audit) [![CI](https://github.com/minhcurus/net10-audit/actions/workflows/ci.yml/badge.svg)](https://github.com/minhcurus/net10-audit/actions/workflows/ci.yml)
+
 Find out what has to change before you move a .NET solution to **.NET 10 LTS**.
 
 .NET 8 and .NET 9 reached end of support on **10 November 2026**. Apps still on them no longer get security patches. `net10-audit` scans a solution and writes a Markdown report you can hand to your team or client:
@@ -59,6 +61,7 @@ See [samples/eShopOnWeb-audit.md](samples/eShopOnWeb-audit.md), generated from M
 
 - Runtime-only behavior changes need your test suite.
 - Properties set through MSBuild variables (for example `$(MyTfm)`) are reported as "check manually".
+- On some solutions `dotnet list package --outdated --include-transitive` fails inside NuGet. The tool then checks direct references only and says so under "Scan messages".
 - .NET Framework projects are detected and listed, but porting them is a different job.
 
 ## Build and test
