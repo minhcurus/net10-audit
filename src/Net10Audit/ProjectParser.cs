@@ -115,9 +115,11 @@ internal static class ProjectParser
 
     internal static string Expand(string value, IReadOnlyDictionary<string, string> props)
     {
+        var original = value;
         for (var i = 0; i < 5 && value.Contains("$("); i++) // bounded: a property may refer to itself
         {
             value = System.Text.RegularExpressions.Regex.Replace(value, @"\$\((\w+)\)", m => props.TryGetValue(m.Groups[1].Value, out var v) ? v : m.Value);
+            if (value.Length > 4096) return original; // repeated references can grow exponentially; leave it for a manual check
         }
         return value;
     }

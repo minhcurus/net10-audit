@@ -67,6 +67,9 @@ var varLib = ProjectParser.Parse(Path.Combine(varRoot, "Lib", "Lib.csproj"), var
 Check("nested tfm property resolved to a list", varLib.TargetFrameworks.SequenceEqual(["net8.0", "netstandard2.0"]), string.Join(",", varLib.TargetFrameworks));
 var varOdd = ProjectParser.Parse(Path.Combine(varRoot, "Odd", "Odd.csproj"), varRoot);
 Check("unknown tfm property left for manual check", varOdd.TargetFrameworks.SequenceEqual(["$(DefinedElsewhere)"]), string.Join(",", varOdd.TargetFrameworks));
+var bomb = new Dictionary<string, string> { ["A"] = string.Concat(Enumerable.Repeat("$(B)", 10)), ["B"] = string.Concat(Enumerable.Repeat("$(C)", 10)), ["C"] = string.Concat(Enumerable.Repeat("$(D)", 10)), ["D"] = new string('x', 100) };
+Check("property expansion is size-capped", ProjectParser.Expand("$(A)", bomb) == "$(A)");
+Check("self-referencing property terminates", ProjectParser.Expand("$(T)", new Dictionary<string, string> { ["T"] = "$(T);net8.0" }).Contains("net8.0"));
 
 // --- Infra ---
 var infra = InfraScanner.Scan(sample);
