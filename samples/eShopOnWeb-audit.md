@@ -1,6 +1,6 @@
 # .NET 10 upgrade audit: eShopOnWeb (Microsoft reference app)
 
-Generated 2026-12-04 by net10-audit 0.1.0.
+Generated 2026-12-04 by net10-audit 0.1.1.
 
 ## Summary
 
