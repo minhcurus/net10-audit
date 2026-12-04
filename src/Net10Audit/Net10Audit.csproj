@@ -11,7 +11,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>net10-audit</ToolCommandName>
     <PackageId>Net10Audit</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>Trần Quang Minh</Authors>
     <Description>Scans a .NET solution and writes a Markdown report of what needs to change to move from .NET 6-9 to .NET 10 LTS: target frameworks, vulnerable/deprecated/outdated NuGet packages, Docker and CI versions, and known breaking-change hotspots.</Description>
     <PackageTags>dotnet;upgrade;migration;net10;audit;eol</PackageTags>
