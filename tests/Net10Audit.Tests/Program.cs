@@ -239,6 +239,9 @@ var legacyEstimate = Estimator.Calculate([legacyOnly], [], [], new PackageScanRe
 var legacyReport = ReportWriter.Write(new AuditResult(fixtures, "x", [legacyOnly], [], [], new PackageScanResult(false, [], []), legacyEstimate, []), "test", 5, DateTime.UtcNow);
 Check("all-Framework solution does not say 'Nothing to upgrade'", !legacyReport.Contains("Nothing to upgrade") && legacyReport.Contains("need a port"));
 
+var htmlReport = ReportWriter.Write(new AuditResult(fixtures, "<img src=x onerror=alert(1)>", [], [], [], new PackageScanResult(false, [], []), legacyEstimate, ["<script>x</script>.csproj: bad"]), "test", 5, DateTime.UtcNow);
+Check("repository text cannot add HTML to the report", !htmlReport.Contains("<img") && !htmlReport.Contains("<script>") && htmlReport.Contains("&lt;script&gt;"));
+
 Console.WriteLine($"{passed} passed, {failures} failed");
 try { Directory.Delete(fixtures, recursive: true); } catch (IOException) { }
 

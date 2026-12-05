@@ -236,7 +236,8 @@ internal static class ReportWriter
 
     private static string Rel(AuditResult r, string path) => Path.GetRelativePath(r.RootPath, path).Replace('\\', '/');
 
-    private static string Esc(string s) => s.Replace("|", "\\|").Replace("\r", "").Replace("\n", " ");
+    // Paths, names and messages come from the scanned repository: keep them from adding HTML to a report that is sent to clients.
+    private static string Esc(string s) => s.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("|", "\\|").Replace("\r", "").Replace("\n", " ");
 
     private static string Code(string s) => s.Replace("`", "'").Replace("|", "\\|");
 }
