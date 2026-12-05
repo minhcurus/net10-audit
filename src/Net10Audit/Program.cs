@@ -11,7 +11,7 @@ internal static class Cli
         Usage:
           net10-audit <path> [options]
 
-        <path>  A .sln, .slnx, project file or folder (default: current folder)
+        <path>  A .sln, .slnx, .slnf, project file or folder (default: current folder)
 
         Options:
           -o, --output <file>    Write the report to a file (default: stdout)
@@ -105,7 +105,7 @@ internal static class Cli
 
             return ci && result.Projects.Any(p => p.NeedsUpgrade) ? 3 : 0;
         }
-        catch (Exception e) when (e is IOException or ArgumentException or UnauthorizedAccessException or System.Xml.XmlException or InvalidDataException)
+        catch (Exception e) when (e is IOException or ArgumentException or UnauthorizedAccessException or System.Xml.XmlException or InvalidDataException or System.Text.Json.JsonException)
         {
             stderr.WriteLine($"error: {e.Message}");
             return 1;
@@ -114,31 +114,42 @@ internal static class Cli
 
     internal static AuditResult Audit(string path, string? name, bool restore, bool skipPackages, TextWriter log)
     {
-        var (root, projectPaths) = Discovery.Find(path);
+        var (inputRoot, projectPaths) = Discovery.Find(path);
+        // A solution or project file is usually one part of a repository whose global.json, Directory.*.props and CI live at the top.
+        var repo = Discovery.RepoRoot(inputRoot);
+        var root = File.Exists(Path.GetFullPath(path)) ? repo : inputRoot;
         log.WriteLine($"Scanning {projectPaths.Count} project(s) under {root}");
 
+        var notScanned = new List<string>();
         var projects = new List<ProjectInfo>();
         foreach (var p in projectPaths)
         {
+            var rel = Path.GetRelativePath(root, p).Replace('\\', '/');
+            if (!File.Exists(p))
+            {
+                notScanned.Add($"{rel}: listed in the solution but not found");
+                continue;
+            }
             try
             {
-                projects.Add(ProjectParser.Parse(p, root));
+                projects.Add(ProjectParser.Parse(p, root, repo));
             }
-            catch (System.Xml.XmlException e)
+            catch (Exception e) when (e is System.Xml.XmlException or IOException or UnauthorizedAccessException or InvalidDataException)
             {
+                notScanned.Add($"{rel}: {e.Message}");
                 log.WriteLine($"  skipped {p}: {e.Message}");
             }
         }
 
-        var infra = InfraScanner.Scan(root);
-        var findings = CodeRules.Scan(root, projects);
+        var infra = InfraScanner.Scan(root, inputRoot, repo, notScanned);
+        var findings = CodeRules.Scan(root, projects, notScanned);
         var packages = skipPackages
             ? new PackageScanResult(false, [], [])
             : PackageScanner.Scan(projects, restore, log, TimeSpan.FromMinutes(3));
         var estimate = Estimator.Calculate(projects, infra, findings, packages);
 
         var display = name ?? new DirectoryInfo(root).Name;
-        return new AuditResult(root, display, projects, infra, findings, packages, estimate);
+        return new AuditResult(root, display, projects, infra, findings, packages, estimate, notScanned);
     }
 
     private static string Version =>

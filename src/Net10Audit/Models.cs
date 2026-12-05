@@ -13,8 +13,9 @@ internal sealed record ProjectInfo(
     IReadOnlyList<PackageRef> Packages,
     IReadOnlyList<string> RawProperties)
 {
+    // A project that also targets modern .NET (net472;net8.0) is upgraded in place; only all-Framework or old-style projects need a port.
     public bool IsLegacyFramework =>
-        !IsSdkStyle || TargetFrameworks.Any(t => Tfm.Classify(t) == TfmKind.NetFramework);
+        !IsSdkStyle || (TargetFrameworks.Count > 0 && TargetFrameworks.All(t => Tfm.Classify(t) == TfmKind.NetFramework));
 
     public bool NeedsUpgrade =>
         TargetFrameworks.Any(t => Tfm.Classify(t) is TfmKind.OutOfSupport or TfmKind.EndedNov2026);
@@ -57,6 +58,7 @@ internal sealed record AuditResult(
     IReadOnlyList<InfraItem> Infra,
     IReadOnlyList<Finding> Findings,
     PackageScanResult Packages,
-    Estimate Estimate);
+    Estimate Estimate,
+    IReadOnlyList<string> NotScanned);
 
 internal sealed record Estimate(string Size, int HoursLow, int HoursHigh, IReadOnlyList<string> Drivers);

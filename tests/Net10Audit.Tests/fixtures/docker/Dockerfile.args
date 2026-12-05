@@ -1,0 +1,4 @@
+ARG DOTNET_VERSION=8.0
+FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION} AS build
+FROM mcr.microsoft.com/dotnet/aspnet:$UNSET_TAG
+EXPOSE 80

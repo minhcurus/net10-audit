@@ -38,7 +38,7 @@ net10-audit . --skip-packages --ci
 net10-audit . --skip-packages --format json -o audit.json
 ```
 
-`<path>` can be a `.sln`, `.slnx`, a project file or a folder.
+`<path>` can be a `.sln`, `.slnx`, `.slnf`, a project file or a folder. When you pass a solution or project file, the scan starts at the top of its git repository, so `global.json`, `Directory.Build.props` and CI files next to `.git` are included even if the solution lives in `src/`.
 
 | Option | Meaning |
 | --- | --- |
@@ -58,7 +58,10 @@ See [samples/eShopOnWeb-audit.md](samples/eShopOnWeb-audit.md), generated from M
 
 - Project files are read as XML (no MSBuild evaluation), including target frameworks inherited from `Directory.Build.props`, `Directory.Packages.props` and Central Package Management versions.
 - Packages are checked with `dotnet list package --vulnerable|--deprecated|--outdated --include-transitive --format json`.
-- Hotspots are name-based rules taken from the official breaking-change lists for [.NET 9](https://learn.microsoft.com/dotnet/core/compatibility/9.0), [.NET 10](https://learn.microsoft.com/dotnet/core/compatibility/10.0) and [ASP.NET Core 10](https://learn.microsoft.com/aspnet/core/breaking-changes/10/overview). A hit means "review this", not "this is broken".
+- Hotspots are name-based rules taken from the official breaking-change lists for [.NET 8](https://learn.microsoft.com/dotnet/core/compatibility/8.0), [.NET 9](https://learn.microsoft.com/dotnet/core/compatibility/9.0), [.NET 10](https://learn.microsoft.com/dotnet/core/compatibility/10.0), [ASP.NET Core 10](https://learn.microsoft.com/aspnet/core/breaking-changes/10/overview) and EF Core 7 to 9. Each row links to the specific Microsoft article. A hit means "review this", not "this is broken". Changes from .NET 8 are only reported for projects still below .NET 8.
+- Docker and CI checks cover `mcr.microsoft.com/dotnet` images (including `runtime-deps`, the old `dotnet/core` path and tags set by `ARG`), the .NET 8 port change from 80 to 8080, Debian tags that have no .NET 10 image, and `setup-dotnet` / `UseDotNet` versions, including multi-line lists and `DOTNET_VERSION` variables.
+- It also flags Azure Functions apps on the in-process model, whose support ended on November 10, 2026.
+- Files that cannot be read and solution entries that do not exist are listed under "Files not scanned" instead of stopping the run.
 - The size estimate is a heuristic (see `src/Net10Audit/Estimator.cs`). Treat it as a starting point.
 
 ## Limits

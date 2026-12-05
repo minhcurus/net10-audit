@@ -26,7 +26,12 @@ internal static class ReportWriter
         else
             sb.AppendLine("- Package vulnerability scan **not run** (see Packages).");
         sb.AppendLine($"- **{r.Findings.Select(f => f.RuleId).Distinct().Count()} breaking-change area(s)** to review in code, {highFindings} rated high.");
-        sb.AppendLine($"- **{r.Infra.Count(i => i.Severity >= Severity.Medium)} build or deployment setting(s)** pin an old SDK or image.");
+        sb.AppendLine($"- **{r.Infra.Count(i => i.Severity >= Severity.Medium)} build or deployment setting(s)** to update (SDK, Docker, CI).");
+        var legacyCount = r.Projects.Count(p => p.IsLegacyFramework);
+        if (legacyCount > 0)
+            sb.AppendLine($"- **{legacyCount} .NET Framework project(s)** need a port to modern .NET, which is a separate project and not part of this estimate.");
+        if (r.NotScanned.Count > 0)
+            sb.AppendLine($"- **{r.NotScanned.Count} file(s) could not be read** and are not in this report (see the end).");
         if (r.Estimate.Size != "-")
             sb.AppendLine($"- **Estimated size: {r.Estimate.Size}** ({r.Estimate.HoursLow}-{r.Estimate.HoursHigh} hours).");
         sb.AppendLine();
@@ -139,7 +144,9 @@ internal static class ReportWriter
         sb.AppendLine();
         if (r.Estimate.Size == "-")
         {
-            sb.AppendLine("Nothing to upgrade: every project already targets a supported version.");
+            sb.AppendLine(r.Projects.Any(p => p.IsLegacyFramework)
+                ? "No in-place upgrade to estimate: the projects that are not on a supported version are .NET Framework projects, which need a port (not covered by this estimate)."
+                : "Nothing to upgrade: every project already targets a supported version.");
         }
         else
         {
@@ -154,6 +161,17 @@ internal static class ReportWriter
         sb.AppendLine("- Behavior that only shows at runtime (serialization output, HTTP handler defaults, logging). The test suite and a staging deploy cover these.");
         sb.AppendLine("- Code generated at build time, private NuGet feeds the scan could not reach, and projects outside the scanned path.");
         sb.AppendLine("- Porting from .NET Framework, which is a separate, larger project.");
+        sb.AppendLine("- Code hotspots cover documented changes in .NET 8 to 10 and EF Core 7 to 9 that can be found by name; the full lists are linked in each row.");
+        sb.AppendLine();
+
+        if (r.NotScanned.Count > 0)
+        {
+            sb.AppendLine("## Files not scanned");
+            sb.AppendLine();
+            foreach (var n in r.NotScanned.Take(50)) sb.AppendLine($"- {Esc(n)}");
+            if (r.NotScanned.Count > 50) sb.AppendLine($"- and {r.NotScanned.Count - 50} more");
+            sb.AppendLine();
+        }
         return sb.ToString();
     }
 
@@ -207,6 +225,7 @@ internal static class ReportWriter
             findings = r.Findings.Select(f => f with { File = Slash(f.File) }),
             packages = r.Packages,
             estimate = r.Estimate,
+            notScanned = r.NotScanned,
         };
         return System.Text.Json.JsonSerializer.Serialize(data, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)
         {

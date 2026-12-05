@@ -8,7 +8,7 @@ internal static partial class Discovery
 {
     private static readonly HashSet<string> SkippedDirs = new(StringComparer.OrdinalIgnoreCase)
     {
-        "bin", "obj", ".git", ".vs", ".idea", "node_modules", "packages", "artifacts", ".vscode", "TestResults",
+        "bin", "obj", ".git", ".vs", ".idea", "node_modules", "artifacts", ".vscode", "TestResults",
     };
 
     private static readonly string[] ProjectExtensions = [".csproj", ".fsproj", ".vbproj"];
@@ -28,8 +28,9 @@ internal static partial class Discovery
             {
                 ".sln" => (dir, FromSln(full)),
                 ".slnx" => (dir, FromSlnx(full)),
+                ".slnf" => (dir, FromSlnf(full)),
                 _ when ProjectExtensions.Contains(ext) => (dir, [full]),
-                _ => throw new ArgumentException($"Unsupported file type: {ext}. Pass a .sln, .slnx, project file or folder."),
+                _ => throw new ArgumentException($"Unsupported file type: {ext}. Pass a .sln, .slnx, .slnf, project file or folder."),
             };
         }
 
@@ -51,7 +52,6 @@ internal static partial class Discovery
             .Select(m => m.Groups["path"].Value)
             .Where(p => ProjectExtensions.Contains(Path.GetExtension(p).ToLowerInvariant()))
             .Select(p => Path.GetFullPath(Path.Combine(dir, Normalize(p))))
-            .Where(File.Exists)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
@@ -66,9 +66,42 @@ internal static partial class Discovery
             .OfType<string>()
             .Where(p => ProjectExtensions.Contains(Path.GetExtension(p).ToLowerInvariant()))
             .Select(p => Path.GetFullPath(Path.Combine(dir, Normalize(p))))
-            .Where(File.Exists)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
+    }
+
+    /// <summary>A solution filter: JSON naming the solution and the projects to load, relative to the solution's folder.</summary>
+    internal static IReadOnlyList<string> FromSlnf(string slnfPath)
+    {
+        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(slnfPath), new System.Text.Json.JsonDocumentOptions { AllowTrailingCommas = true, CommentHandling = System.Text.Json.JsonCommentHandling.Skip });
+        var root = doc.RootElement;
+        if (root.ValueKind != System.Text.Json.JsonValueKind.Object
+            || !root.TryGetProperty("solution", out var solution) || solution.ValueKind != System.Text.Json.JsonValueKind.Object
+            || !solution.TryGetProperty("projects", out var projects) || projects.ValueKind != System.Text.Json.JsonValueKind.Array)
+            throw new InvalidDataException($"Not a solution filter (expected solution.projects): {slnfPath}");
+        var slnfDir = Path.GetDirectoryName(slnfPath)!;
+        var dir = solution.TryGetProperty("path", out var sp) && sp.ValueKind == System.Text.Json.JsonValueKind.String && !string.IsNullOrWhiteSpace(sp.GetString())
+            ? Path.GetDirectoryName(Path.GetFullPath(Path.Combine(slnfDir, Normalize(sp.GetString()!))))!
+            : slnfDir;
+        return projects.EnumerateArray()
+            .Where(e => e.ValueKind == System.Text.Json.JsonValueKind.String)
+            .Select(e => Path.GetFullPath(Path.Combine(dir, Normalize(e.GetString()!))))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    /// <summary>
+    /// The repository root: the nearest folder at or above <paramref name="start"/> that holds .git.
+    /// global.json, Directory.*.props and CI files usually live there even when the solution sits in src/.
+    /// Without a .git folder the start folder is used.
+    /// </summary>
+    public static string RepoRoot(string start)
+    {
+        for (var dir = new DirectoryInfo(Path.GetFullPath(start)); dir is not null; dir = dir.Parent)
+        {
+            if (Directory.Exists(Path.Combine(dir.FullName, ".git")) || File.Exists(Path.Combine(dir.FullName, ".git"))) return dir.FullName;
+        }
+        return Path.GetFullPath(start);
     }
 
     /// <summary>Recursively enumerates files, skipping build output and tooling folders.</summary>
@@ -97,9 +130,29 @@ internal static partial class Discovery
 
             foreach (var d in dirs)
             {
-                if (!SkippedDirs.Contains(Path.GetFileName(d))) stack.Push(d);
+                if (SkippedDirs.Contains(Path.GetFileName(d)) || IsLink(d) || IsNuGetPackagesFolder(d)) continue;
+                stack.Push(d);
             }
         }
+    }
+
+    // Junctions and symlinks can point back up the tree and make the walk count the same projects many times.
+    private static bool IsLink(string dir)
+    {
+        try { return File.GetAttributes(dir).HasFlag(FileAttributes.ReparsePoint); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return true; }
+    }
+
+    /// <summary>A packages.config restore folder (packages/Name.1.0.0/Name.1.0.0.nupkg), as opposed to a monorepo packages/ folder with source.</summary>
+    private static bool IsNuGetPackagesFolder(string dir)
+    {
+        if (!Path.GetFileName(dir).Equals("packages", StringComparison.OrdinalIgnoreCase)) return false;
+        try
+        {
+            return Directory.EnumerateFiles(dir, "*.nupkg").Any()
+                   || Directory.EnumerateDirectories(dir).Take(20).Any(sub => Directory.EnumerateFiles(sub, "*.nupkg").Any());
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return true; }
     }
 
     private static string Normalize(string p) => p.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar);

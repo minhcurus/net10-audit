@@ -1,14 +1,14 @@
 # .NET 10 upgrade audit: eShopOnWeb (Microsoft reference app)
 
-Generated 2026-12-04 by net10-audit 0.2.0.
+Generated 2026-12-05 by net10-audit 0.3.0.
 
 ## Summary
 
 - **10 of 10 project(s)** target a .NET version that no longer receives security patches.
 - **10 package(s) with known vulnerabilities** (direct and transitive).
-- **1 breaking-change area(s)** to review in code, 0 rated high.
-- **7 build or deployment setting(s)** pin an old SDK or image.
-- **Estimated size: L** (24-43 hours).
+- **2 breaking-change area(s)** to review in code, 1 rated high.
+- **7 build or deployment setting(s)** to update (SDK, Docker, CI).
+- **Estimated size: L** (26-47 hours).
 
 .NET 8 and .NET 9 reached end of support on 2026-11-10; .NET 10 is the LTS release supported until November 2028 ([policy](https://dotnet.microsoft.com/platform/support/policy/dotnet-core)).
 
@@ -32,12 +32,12 @@ Generated 2026-12-04 by net10-audit 0.2.0.
 | Severity | Area | Location | Found | Action |
 | --- | --- | --- | --- | --- |
 | High | SDK | global.json:1 | `sdk.version 8.0.x, rollForward latestFeature` | Pin the .NET 10 SDK (10.0.1xx) or the build keeps using an out-of-support SDK. |
-| High | Docker | src\Web\Dockerfile:10 | `sdk:8.0` | Move to the matching 10.0 image (e.g. sdk:10.0). |
-| High | Docker | src\Web\Dockerfile:20 | `aspnet:8.0` | Move to the matching 10.0 image (e.g. aspnet:10.0). |
-| High | Docker | src\PublicApi\Dockerfile:3 | `aspnet:8.0` | Move to the matching 10.0 image (e.g. aspnet:10.0). |
-| High | Docker | src\PublicApi\Dockerfile:8 | `sdk:8.0` | Move to the matching 10.0 image (e.g. sdk:10.0). |
-| High | CI | .github\workflows\dotnetcore.yml:15 | `dotnet-version: '8.0.x'` | Install the 10.0.x SDK in CI. |
-| High | CI | .github\workflows\richnav.yml:15 | `dotnet-version: 8.0.x` | Install the 10.0.x SDK in CI. |
+| High | Docker | src/Web/Dockerfile:10 | `sdk:8.0` | Move to the matching 10.0 image (e.g. sdk:10.0). |
+| High | Docker | src/Web/Dockerfile:20 | `aspnet:8.0` | Move to the matching 10.0 image (e.g. aspnet:10.0). |
+| High | Docker | src/PublicApi/Dockerfile:3 | `aspnet:8.0` | Move to the matching 10.0 image (e.g. aspnet:10.0). |
+| High | Docker | src/PublicApi/Dockerfile:8 | `sdk:8.0` | Move to the matching 10.0 image (e.g. sdk:10.0). |
+| High | CI | .github/workflows/dotnetcore.yml:15 | `dotnet-version: '8.0.x'` | Install the 10.0.x SDK in CI. |
+| High | CI | .github/workflows/richnav.yml:15 | `dotnet-version: 8.0.x` | Install the 10.0.x SDK in CI. |
 
 ## Packages
 
@@ -153,7 +153,7 @@ Generated 2026-12-04 by net10-audit 0.2.0.
 | coverlet.collector | 6.0.2 | PublicApiIntegrationTests | latest 10.1.1 |
 | xunit | 2.7.0 | UnitTests, IntegrationTests, FunctionalTests | latest 2.9.3 |
 | xunit.runner.console | 2.7.0 | UnitTests | latest 2.9.3 |
-| xunit.runner.visualstudio | 2.5.6 | UnitTests, IntegrationTests, FunctionalTests | latest 4.0.1 |
+| xunit.runner.visualstudio | 2.5.6 | UnitTests, IntegrationTests, FunctionalTests | latest 4.0.2 |
 
 <details><summary>Scan messages</summary>
 
@@ -172,7 +172,8 @@ Each row is a place to review, not a confirmed break. Whether it breaks depends 
 
 | Severity | Change | Since | Kind | Hits | Example locations |
 | --- | --- | --- | --- | --- | --- |
-| Medium | [Cookie login redirects disabled for known API endpoints](https://learn.microsoft.com/aspnet/core/breaking-changes/10/overview) | .NET 10 | Behavioral | 1 | src\Web\Program.cs:48 |
+| High | [Migrate() throws on pending model changes or inside an explicit transaction](https://learn.microsoft.com/ef/core/what-is-new/ef-core-9.0/breaking-changes#pending-model-changes) | EF Core 9 | Behavioral | 2 | src/Infrastructure/Identity/AppIdentityDbContextSeed.cs:15<br>src/Infrastructure/Data/CatalogContextSeed.cs:21 |
+| Medium | [Cookie login redirects disabled for known API endpoints](https://learn.microsoft.com/aspnet/core/breaking-changes/10/cookie-authentication-api-endpoints) | .NET 10 | Behavioral | 4 | src/PublicApi/Program.cs:36<br>src/Web/Program.cs:48<br>src/Web/Program.cs:55<br>src/Web/Configuration/ConfigureCookieSettings.cs:22 |
 
 ## Suggested upgrade plan
 
@@ -187,10 +188,10 @@ Each row is a place to review, not a confirmed break. Whether it breaks depends 
 
 ## Estimate
 
-Size **L**, about **24-43 hours**, based on:
+Size **L**, about **26-47 hours**, based on:
 
 - 6 app/library and 4 test project(s) to retarget
-- 1 breaking-change area(s) to review (0 high)
+- 2 breaking-change area(s) to review (1 high)
 - 7 build/deploy file change(s) (SDK, Docker, CI)
 - packages: 10 vulnerable, 7 deprecated, 41 outdated (direct)
 
@@ -199,3 +200,5 @@ Size **L**, about **24-43 hours**, based on:
 - Behavior that only shows at runtime (serialization output, HTTP handler defaults, logging). The test suite and a staging deploy cover these.
 - Code generated at build time, private NuGet feeds the scan could not reach, and projects outside the scanned path.
 - Porting from .NET Framework, which is a separate, larger project.
+- Code hotspots cover documented changes in .NET 8 to 10 and EF Core 7 to 9 that can be found by name; the full lists are linked in each row.
+

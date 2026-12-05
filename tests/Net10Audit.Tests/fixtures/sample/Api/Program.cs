@@ -7,3 +7,4 @@ builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false); // WebApplicat
 var formatter = new BinaryFormatter();
 app.MapGet("/x", () => 1).WithOpenApi();
 public class Worker : BackgroundService { }
+var message = "BinaryFormatter is gone; see https://learn.microsoft.com"; // the string must not be reported

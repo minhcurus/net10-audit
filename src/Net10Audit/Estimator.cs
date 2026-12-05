@@ -53,7 +53,8 @@ internal static class Estimator
         var low = (int)Math.Max(1, Math.Floor(hours * 0.8));
         var high = (int)Math.Ceiling(hours * 1.4);
         var size = high <= 10 ? "S" : high <= 24 ? "M" : "L";
-        if (toUpgrade.Count == 0)
+        // Projects already on .NET 10 can still ship on an old SDK or image; that is work too.
+        if (toUpgrade.Count == 0 && infraHigh == 0)
         {
             size = "-";
             drivers.Insert(0, "no project targets an out-of-support .NET version");
